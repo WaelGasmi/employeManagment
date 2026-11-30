@@ -1,0 +1,54 @@
+@page "/EmployeeList"
+@inherits EmployeeListBase
+
+<PageTitle>Employee List</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Employees</h1>
+        <p class="page-subtitle">Manage your team directory</p>
+    </div>
+    <span class="pill"><i class="bi bi-people-fill"></i> @(Employees?.Count() ?? 0) people</span>
+</div>
+
+@if (Employees == null)
+{
+    <div class="spinner"></div>
+}
+else
+{
+    <div class="employee-grid">
+        @foreach (var employee in Employees)
+        {
+            <div class="employee-card">
+                <div class="employee-card-header">
+                    <div class="employee-avatar">
+                        @(string.IsNullOrEmpty(employee.FirstName) ? "?" : employee.FirstName.Substring(0, 1).ToUpper())
+                    </div>
+                    <div>
+                        <h2 class="employee-name">@employee.FirstName @employee.LastName</h2>
+                        <div class="employee-role">Employee #@employee.EmployeeId</div>
+                    </div>
+                </div>
+
+                <div class="employee-card-body">
+                    <div class="meta-row"><i class="bi bi-envelope"></i> @employee.Email</div>
+                    <div class="meta-row"><i class="bi bi-calendar-event"></i> @employee.DateOfBrith.ToShortDateString()</div>
+                    <div class="meta-row"><i class="bi bi-building"></i> Department @employee.DepartmentId</div>
+                </div>
+
+                <div class="employee-card-footer">
+                    <a href="@($"EmployeeDetails/{employee.EmployeeId}")" class="btn-modern btn-view">
+                        <i class="bi bi-eye"></i> View
+                    </a>
+                    <a href="@($"editemployee/{employee.EmployeeId}")" class="btn-modern btn-edit">
+                        <i class="bi bi-pencil-square"></i> Edit
+                    </a>
+                    <button type="button" class="btn-modern btn-delete" @onclick="() => DeleteEmployee(employee.EmployeeId)">
+                        <i class="bi bi-trash3"></i> Delete
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+}

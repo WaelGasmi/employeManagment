@@ -1,0 +1,59 @@
+@page "/EmployeeDetails/{Id}"
+@page "/EmployeeDetails"
+@inherits EmployeeDetailsBase
+
+<PageTitle>Employee Details</PageTitle>
+
+@if (Employee == null || Employee.EmployeeId == 0)
+{
+    <div class="spinner"></div>
+}
+else
+{
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Employee Details</h1>
+            <p class="page-subtitle">Profile overview</p>
+        </div>
+        <span class="pill"><i class="bi bi-person-badge"></i> #@Employee.EmployeeId</span>
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-header">
+            <div class="employee-avatar">
+                @(string.IsNullOrEmpty(Employee.FirstName) ? "?" : Employee.FirstName.Substring(0, 1).ToUpper())
+            </div>
+            <div>
+                <h1>@Employee.FirstName @Employee.LastName</h1>
+                <p>@Employee.Email</p>
+            </div>
+        </div>
+
+        <div class="detail-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Employee ID</div>
+                    <div class="detail-value">@Employee.EmployeeId</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">@Employee.Email</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Date of Birth</div>
+                    <div class="detail-value">@Employee.DateOfBrith.ToShortDateString()</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value">@(Employee.Department?.DepartmentName ?? Employee.DepartmentId.ToString())</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-footer">
+            <a href="/EmployeeList" class="btn-modern btn-cancel"><i class="bi bi-arrow-left"></i> Back</a>
+            <a href="@($"editemployee/{Employee.EmployeeId}")" class="btn-modern btn-save"><i class="bi bi-pencil-square"></i> Edit</a>
+            <button type="button" class="btn-modern btn-delete" @onclick="() => DeleteEmployee(Employee.EmployeeId)"><i class="bi bi-trash3"></i> Delete</button>
+        </div>
+    </div>
+}

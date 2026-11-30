@@ -1,0 +1,129 @@
+@page "/"
+@inherits ComponentBase
+
+<PageTitle>Home</PageTitle>
+
+<div class="home-hero">
+    <div>
+        <span class="pill"><i class="bi bi-stars"></i> Overview</span>
+        <h1 class="page-title">Welcome to EmployeeHub</h1>
+        <p class="page-subtitle">A quick snapshot of your employee directory.</p>
+    </div>
+    <a href="EmployeeList" class="btn-modern btn-save home-cta">
+        <i class="bi bi-people-fill"></i> Open employee list
+    </a>
+</div>
+
+@if (isLoading)
+{
+    <div class="spinner"></div>
+}
+else
+{
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-indigo"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="stat-value">@Employees.Count</div>
+                <div class="stat-label">Employees</div>
+                <div class="stat-hint">Total records</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-violet"><i class="bi bi-diagram-3-fill"></i></div>
+            <div>
+                <div class="stat-value">@Departments.Count</div>
+                <div class="stat-label">Departments</div>
+                <div class="stat-hint">Active teams</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-emerald"><i class="bi bi-gender-ambiguous"></i></div>
+            <div>
+                <div class="stat-value">@MaleCount / @FemaleCount</div>
+                <div class="stat-label">Gender split</div>
+                <div class="stat-hint">Male / Female</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-amber"><i class="bi bi-calendar2-week-fill"></i></div>
+            <div>
+                <div class="stat-value">@(Employees.Count == 0 ? "—" : $"{AverageAge:N1}")</div>
+                <div class="stat-label">Average age</div>
+                <div class="stat-hint">Years old</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="home-panel">
+        <div class="home-panel-header">
+            <h2 class="panel-title">Departments</h2>
+            <span class="pill"><i class="bi bi-diagram-3-fill"></i> @Departments.Count</span>
+        </div>
+
+        @if (Departments.Count == 0)
+        {
+            <p class="page-subtitle">No departments found.</p>
+        }
+        else
+        {
+            <div class="department-chips">
+                @foreach (var department in Departments)
+                {
+                    <span class="department-chip">
+                        <i class="bi bi-building"></i> @department.DepartmentName
+                    </span>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Inject]
+    public IEmployeeService EmployeeService { get; set; } = default!;
+
+    [Inject]
+    public IDepartmentService DepartmentService { get; set; } = default!;
+
+    private bool isLoading = true;
+    private List<Employee> Employees { get; set; } = new();
+    private List<Department> Departments { get; set; } = new();
+
+    private int MaleCount => Employees.Count(e => e.Gender == Gender.Male);
+    private int FemaleCount => Employees.Count(e => e.Gender == Gender.Female);
+
+    private double AverageAge => Employees.Count == 0
+        ? 0
+        : Employees.Average(e => GetAge(e.DateOfBrith));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var employeesTask = EmployeeService.GetEmployees();
+            var departmentsTask = DepartmentService.GetDepartments();
+            await Task.WhenAll(employeesTask, departmentsTask);
+            Employees = employeesTask.Result.ToList();
+            Departments = departmentsTask.Result.ToList();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static int GetAge(DateTime dateOfBirth)
+    {
+        var today = DateTime.Today;
+        var age = today.Year - dateOfBirth.Year;
+        if (dateOfBirth.Date > today.AddYears(-age))
+        {
+            age--;
+        }
+        return age;
+    }
+}

@@ -1,0 +1,60 @@
+@page "/editemployee/{Id}"
+@page "/editemployee"
+@inherits EditEmployeeBase
+
+<PageTitle>Edit Employee</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Edit Employee</h1>
+        <p class="page-subtitle">Update employee information</p>
+    </div>
+    <span class="pill"><i class="bi bi-person-badge"></i> #@Employee.EmployeeId</span>
+</div>
+
+<div class="form-card">
+    <EditForm Model="@Employee" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="firstName" class="form-label">First Name</label>
+                <InputText id="firstName" class="form-control-modern" placeholder="First Name" @bind-Value="Employee.FirstName" />
+                <ValidationMessage For="@(() => Employee.FirstName)" />
+            </div>
+
+            <div class="form-field">
+                <label for="lastName" class="form-label">Last Name</label>
+                <InputText id="lastName" class="form-control-modern" placeholder="Last Name" @bind-Value="Employee.LastName" />
+                <ValidationMessage For="@(() => Employee.LastName)" />
+            </div>
+
+            <div class="form-field full">
+                <label for="email" class="form-label">Email</label>
+                <InputText id="email" class="form-control-modern" placeholder="Email" @bind-Value="Employee.Email" />
+                <ValidationMessage For="@(() => Employee.Email)" />
+            </div>
+
+            <div class="form-field">
+                <label for="department" class="form-label">Department</label>
+                <InputSelect id="department" class="form-control-modern" @bind-Value="Employee.DepartmentId">
+                    @foreach (var dept in Departments)
+                    {
+                        <option value="@dept.DepartmentId">@dept.DepartmentName</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="form-field">
+                <label for="dateOfBirth" class="form-label">Date of Birth</label>
+                <InputDate id="dateOfBirth" class="form-control-modern" @bind-Value="Employee.DateOfBrith" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn-modern btn-save" type="submit"><i class="bi bi-check2-circle"></i> Save</button>
+            <a href="/EmployeeList" class="btn-modern btn-cancel"><i class="bi bi-x-circle"></i> Cancel</a>
+        </div>
+    </EditForm>
+</div>
