@@ -14,6 +14,8 @@ Scaffolded from `Atelier 10 BLAZOR Part1.pdf` (text extracted with `pypdf`; scre
 - `EmployeeList` component consuming a REST API through `IEmployeeService`/`EmployeeService`
 - `EmployeeDetails` component with route parameter
 - `EditEmployee` component with department dropdown bound from API data
+- `Home` dashboard with employee/department stats and a link to the list
+- `Delete` action from both the list and details pages
 
 ## Prerequisites / configuration
 
@@ -24,6 +26,7 @@ Scaffolded from `Atelier 10 BLAZOR Part1.pdf` (text extracted with `pypdf`; scre
    - `GET api/employees`
    - `GET api/employees/{id}`
    - `PUT api/employees/{id}`
+   - `DELETE api/employees/{id}`
    - `GET api/departments`
    - `GET api/departments/{id}`
 5. Add employee images under `EmployeeManagement.Web/wwwroot/images/` (the PDF references an `images` folder with employee photos).
